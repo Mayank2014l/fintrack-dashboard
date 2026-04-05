@@ -2,24 +2,35 @@ import React from 'react';
 import SummaryCards from './SummaryCards';
 import ExpenseChart from './ExpenseChart';
 import CategoryPieChart from './CategoryPieChart';
+import RecentActivity from './RecentActivity';
+import HeroBanner from './HeroBanner';
+import AIInsightBar from './AIInsightBar';
 
-const DashboardView = () => {
+const DashboardView = ({ setActiveTab }) => {
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-textMain">Dashboard Overview</h1>
-        <p className="text-sm text-textMuted mt-1">Here is the summary of your financial activity.</p>
-      </div>
-      
+    <div className="space-y-5">
+      {/* AI Smart Insight Bar */}
+      <AIInsightBar setActiveTab={setActiveTab} />
+
+      {/* Hero Banner */}
+      <HeroBanner />
+
+      {/* ── Bento Grid Row 1: Summary Cards ── */}
       <SummaryCards />
-      
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded-xl border border-border bg-surface p-6 shadow-sm">
+
+      {/* ── Bento Grid Row 2: Chart (wide) + Recent Activity ── */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="lg:col-span-2 glass-card rounded-2xl p-6">
           <ExpenseChart />
         </div>
-        <div className="rounded-xl border border-border bg-surface p-6 shadow-sm">
-          <CategoryPieChart />
+        <div className="lg:col-span-1">
+          <RecentActivity />
         </div>
+      </div>
+
+      {/* ── Bento Grid Row 3: Pie chart ── */}
+      <div className="glass-card rounded-2xl p-6">
+        <CategoryPieChart />
       </div>
     </div>
   );
