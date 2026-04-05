@@ -1,11 +1,16 @@
 import React from 'react';
-import { LayoutDashboard, ReceiptText, LineChart, X } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, LineChart, Wallet, Target, FileText, Sparkles, UserCircle, X } from 'lucide-react';
 
 const Sidebar = ({ activeTab, setActiveTab, closeMobileMenu }) => {
   const navItems = [
-    { name: 'Dashboard', icon: <LayoutDashboard size={20} /> },
+    { name: 'Dashboard',    icon: <LayoutDashboard size={20} /> },
     { name: 'Transactions', icon: <ReceiptText size={20} /> },
-    { name: 'Insights', icon: <LineChart size={20} /> },
+    { name: 'Insights',     icon: <LineChart size={20} /> },
+    { name: 'Budget',       icon: <Wallet size={20} /> },
+    { name: 'Goals',        icon: <Target size={20} /> },
+    { name: 'Reports',      icon: <FileText size={20} /> },
+    { name: 'AI Advisor',   icon: <Sparkles size={20} /> },
+    { name: 'Profile',      icon: <UserCircle size={20} /> },
   ];
 
   return (

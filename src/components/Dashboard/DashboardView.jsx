@@ -2,34 +2,39 @@ import React from 'react';
 import SummaryCards from './SummaryCards';
 import ExpenseChart from './ExpenseChart';
 import CategoryPieChart from './CategoryPieChart';
-import RecentActivity from './RecentActivity';
 import HeroBanner from './HeroBanner';
 import AIInsightBar from './AIInsightBar';
+import QuickActions from './QuickActions';
+import RecentActivity from './RecentActivity';
 
-const DashboardView = ({ setActiveTab }) => {
+// This is the core analytics hub of the premium SaaS experience.
+const DashboardView = ({ setActiveTab, openTxModal }) => {
   return (
-    <div className="space-y-5">
+    <div className="space-y-6 pb-24">
       {/* AI Smart Insight Bar */}
       <AIInsightBar setActiveTab={setActiveTab} />
 
-      {/* Hero Banner */}
+      {/* Hero Banner Section */}
       <HeroBanner />
 
-      {/* ── Bento Grid Row 1: Summary Cards ── */}
+      {/* Primary KPI Row */}
       <SummaryCards />
 
-      {/* ── Bento Grid Row 2: Chart (wide) + Recent Activity ── */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="lg:col-span-2 glass-card rounded-2xl p-6">
+      {/* Transaction Entry & Quick Navigation */}
+      <QuickActions openTxModal={openTxModal} setActiveTab={setActiveTab} />
+
+      {/* Main Analytics Grid: 2/3 Chart, 1/3 Activity */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div className="lg:col-span-2 glass-card rounded-[32px] p-8 min-h-[420px] flex flex-col relative">
           <ExpenseChart />
         </div>
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 min-h-[420px] flex flex-col relative overflow-hidden">
           <RecentActivity />
         </div>
       </div>
 
-      {/* ── Bento Grid Row 3: Pie chart ── */}
-      <div className="glass-card rounded-2xl p-6">
+      {/* Bottom Visualization: Category Distribution */}
+      <div className="glass-card rounded-[32px] p-8 min-h-[380px] flex flex-col relative overflow-hidden">
         <CategoryPieChart />
       </div>
     </div>

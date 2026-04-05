@@ -2,7 +2,7 @@ import React, { useMemo, useRef } from 'react';
 import { useFinance } from '../../hooks/useFinance';
 import { ArrowUpRight, ArrowDownRight, Wallet, TrendingUp, TrendingDown } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useCountUp } from '../../hooks/useCountUp';
+import AnimatedCounter from '../UI/AnimatedCounter';
 
 // ─── Magnetic wrapper ─────────────────────────────────────────────────────────
 const Magnetic = ({ children, strength = 0.28 }) => {
@@ -24,22 +24,7 @@ const Magnetic = ({ children, strength = 0.28 }) => {
 };
 
 // ─── Amount display with decimal in low opacity ───────────────────────────────
-const Amount = ({ value, className = '', size = '3xl' }) => {
-  const absVal = Math.abs(value);
-  const formatted = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 0 }).format(absVal);
-  return (
-    <span className={`font-extrabold tracking-tight text-${size} ${className}`}>
-      {formatted}
-      <span className="opacity-35 font-medium" style={{ fontSize: '55%' }}>.00</span>
-    </span>
-  );
-};
-
-// ─── Animated amount (count-up + decimal) ─────────────────────────────────────
-const AnimatedAmount = ({ value, className = '', size = '3xl' }) => {
-  const count = useCountUp(value, 1400);
-  return <Amount value={count} className={className} size={size} />;
-};
+// Animated Counter component is now imported
 
 // ─── Single card ──────────────────────────────────────────────────────────────
 const Card = ({ card, index }) => {
@@ -66,9 +51,14 @@ const Card = ({ card, index }) => {
           {card.trend}
         </span>
       </div>
-      <p className="text-xs font-semibold uppercase tracking-widest text-textMuted mb-1">{card.title}</p>
-      <AnimatedAmount value={card.amount} size="3xl" className="text-textMain" />
-      <p className="text-xs mt-2 text-textMuted">{card.subtext}</p>
+      <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-textMuted mb-2">{card.title}</p>
+      <div className="text-3xl font-bold tracking-tight text-textMain flex items-baseline gap-1">
+        <AnimatedCounter value={card.amount} />
+        <span className="text-sm opacity-30 font-medium font-mono">.00</span>
+      </div>
+      <p className="text-[11px] mt-3 text-textMuted flex items-center gap-1.5 font-medium">
+        <span className={card.trendUp ? 'text-success' : 'text-danger'}>{card.trend}</span> {card.subtext}
+      </p>
     </motion.div>
   );
 };
@@ -87,8 +77,9 @@ const SummaryCards = () => {
   }, [monthFilteredTransactions]);
 
   const cards = [
-    { title: 'Total Income', amount: totalIncome, subtext: 'This period', icon: <TrendingUp size={20}/>, trend: '+12.4%', trendUp: true, accentColor: 'text-success', bgAccent: 'bg-success/10' },
-    { title: 'Total Expenses', amount: totalExpense, subtext: 'This period', icon: <TrendingDown size={20}/>, trend: '-4.1%', trendUp: false, accentColor: 'text-danger', bgAccent: 'bg-danger/10' },
+    { title: 'Portfolio Balance', amount: balance, subtext: 'Total available', icon: <Wallet size={20}/>, trend: '+5.2%', trendUp: true, accentColor: 'text-primary', bgAccent: 'bg-primary/10' },
+    { title: 'Total Income', amount: totalIncome, subtext: 'This month', icon: <TrendingUp size={20}/>, trend: '+12.4%', trendUp: true, accentColor: 'text-success', bgAccent: 'bg-success/10' },
+    { title: 'Total Expenses', amount: totalExpense, subtext: 'This month', icon: <TrendingDown size={20}/>, trend: '-4.1%', trendUp: false, accentColor: 'text-danger', bgAccent: 'bg-danger/10' },
   ];
 
   if (isLoading) {
@@ -101,7 +92,7 @@ const SummaryCards = () => {
 
   return (
     <motion.div initial="hidden" animate="show" variants={{ hidden:{}, show:{} }}
-      className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {cards.map((card, idx) => <Card key={idx} card={card} index={idx} />)}
     </motion.div>
   );

@@ -70,31 +70,39 @@
   /* ─── VisionOS Glass Card ─────────────────────────────────────── */
   .glass-card {
     position: relative;
-    background: rgba(255,255,255,0.82);
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid rgba(255,255,255,0.65);
+    background: rgba(255,255,255,0.85);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
+    border: 1px solid rgba(255,255,255,0.7);
     box-shadow:
-      inset 1px 1px 0px rgba(255,255,255,0.85),
-      inset 0px -1px 0px rgba(0,0,0,0.04),
-      0 4px 24px rgba(0,0,0,0.06),
-      0 1px 3px rgba(0,0,0,0.04);
+      inset 1.5px 1.5px 0px rgba(255,255,255,0.95),
+      inset 0px -1px 0px rgba(0,0,0,0.05),
+      0 6px 30px rgba(0,0,0,0.05),
+      0 1px 4px rgba(0,0,0,0.03);
     overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
   }
   .dark .glass-card {
-    background: rgba(255,255,255,0.038);
-    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.045);
+    border: 1px solid rgba(255,255,255,0.1);
     box-shadow:
-      inset 1px 1px 0px rgba(255,255,255,0.13),
-      inset 0px -1px 0px rgba(0,0,0,0.35),
-      0 8px 40px rgba(0,0,0,0.55),
-      0 2px 8px rgba(0,0,0,0.3);
+      inset 1.5px 1.5px 0px rgba(255,255,255,0.15),
+      inset 0px -1px 0px rgba(0,0,0,0.4),
+      0 10px 50px rgba(0,0,0,0.6),
+      0 2px 10px rgba(0,0,0,0.35);
   }
-  /* Noise grain */
+  /* Noise grain - more subtle */
   .glass-card::after {
     content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    opacity: 0.022; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: 0.015; mix-blend-mode: overlay;
+  }
+  .glass-card:hover { 
+    transform: translateY(-4px); 
+    box-shadow: 0 16px 48px rgba(0,0,0,0.08); 
+  }
+  .dark .glass-card:hover { 
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7); 
   }
   .glass-card > * { position: relative; z-index: 1; }
 
@@ -135,11 +143,14 @@
   .glow-danger  { box-shadow: 0 14px 48px -8px rgba(251,113,133,0.50), 0 4px 12px rgba(0,0,0,0.12); }
 
   /* ─── Card hover glow ────────────────────────────────── */
-  .hover-glow-primary { transition: box-shadow 0.25s ease, transform 0.2s ease; }
-  .hover-glow-primary:hover { box-shadow: 0 16px 52px -8px rgba(26,115,232,0.50), 0 4px 12px rgba(0,0,0,0.12); transform: translateY(-4px); }
-  .hover-glow-success:hover { box-shadow: 0 16px 52px -8px rgba(16,185,129,0.45), 0 4px 12px rgba(0,0,0,0.10); transform: translateY(-4px); }
-  .hover-glow-danger:hover  { box-shadow: 0 16px 52px -8px rgba(251,113,133,0.45), 0 4px 12px rgba(0,0,0,0.10); transform: translateY(-4px); }
-  .hover-glow-success, .hover-glow-danger { transition: box-shadow 0.25s ease, transform 0.2s ease; }
+  .hover-glow-primary { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hover-glow-primary:hover { box-shadow: 0 20px 60px -8px rgba(26,115,232,0.55), 0 4px 12px rgba(0,0,0,0.12); transform: translateY(-6px); }
+  .hover-glow-success { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hover-glow-success:hover { box-shadow: 0 20px 60px -8px rgba(16,185,129,0.5), 0 4px 12px rgba(0,0,0,0.10); transform: translateY(-6px); }
+  .hover-glow-danger { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hover-glow-danger:hover  { box-shadow: 0 20px 60px -8px rgba(251,113,133,0.5), 0 4px 12px rgba(0,0,0,0.10); transform: translateY(-6px); }
+  .hover-glow-warning { transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+  .hover-glow-warning:hover { box-shadow: 0 20px 60px -8px rgba(245,158,11,0.5), 0 4px 12px rgba(0,0,0,0.10); transform: translateY(-6px); }
 
   /* ─── Card hover lift (generic) ──────────────────────── */
   .card-hover { transition: all 0.2s ease; }
@@ -182,8 +193,24 @@
     cursor: grabbing;
     box-shadow: 0 0 0 6px rgba(26,115,232,0.20);
   }
+  /* ─── Premium Typography for Currency ───────────────── */
+  .currency-premium {
+    @apply font-bold tracking-tight;
+    font-feature-settings: "tnum" on, "lnum" on;
+  }
+
+  .text-balance-premium {
+    text-wrap: balance;
+  }
 }
 
 @layer utilities {
   .glass { backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+  .glass-card-no-hover { 
+    @apply glass-card; 
+  }
+  .glass-card-no-hover:hover { 
+    transform: none; 
+    box-shadow: inset 1.5px 1.5px 0px rgba(255,255,255,0.95), inset 0px -1px 0px rgba(0,0,0,0.05), 0 6px 30px rgba(0,0,0,0.05); 
+  }
 }

@@ -17,10 +17,12 @@ const TransactionModal = ({ isOpen, onClose, editingTx }) => {
 
   useEffect(() => {
     if (editingTx) {
-      setFormData({
+      setFormData(prev => ({
+        ...prev,
         ...editingTx,
-        date: editingTx.date.split('T')[0]
-      });
+        date: editingTx.date ? editingTx.date.split('T')[0] : prev.date,
+        category: editingTx.type ? CATEGORIES[editingTx.type][0] : (editingTx.category || prev.category)
+      }));
     }
   }, [editingTx]);
 

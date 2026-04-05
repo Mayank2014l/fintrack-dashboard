@@ -3,22 +3,14 @@ import { useFinance } from '../../hooks/useFinance';
 import TransactionsTable from './TransactionsTable';
 import TransactionModal from './TransactionModal';
 import { exportToCSV } from '../../utils/exportUtils';
-import { Plus, Download, SlidersHorizontal } from 'lucide-react';
+import { Plus, Download, SlidersHorizontal, Search, X } from 'lucide-react';
 import { motion } from 'framer-motion';
 
-const TransactionsView = () => {
-  const { role, filteredTransactions, typeFilter, setTypeFilter } = useFinance();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingTx, setEditingTx] = useState(null);
+const TransactionsView = ({ onEditTx }) => {
+  const { role, filteredTransactions, typeFilter, setTypeFilter, searchQuery, setSearchQuery } = useFinance();
 
   const handleEdit = (tx) => {
-    setEditingTx(tx);
-    setIsModalOpen(true);
-  };
-
-  const handleClose = () => {
-    setIsModalOpen(false);
-    setEditingTx(null);
+    onEditTx(tx);
   };
 
   const filterTabs = [
@@ -45,7 +37,7 @@ const TransactionsView = () => {
           </button>
           {role === 'Admin' && (
             <button
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => onEditTx()}
               className="flex items-center gap-2 rounded-xl gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 transition-opacity card-hover"
             >
               <Plus size={16} /> Add Transaction
@@ -54,30 +46,48 @@ const TransactionsView = () => {
         </div>
       </div>
 
-      {/* Filter Tabs */}
-      <div className="flex items-center gap-2 bg-surface border border-border rounded-xl p-1.5 w-fit">
-        <SlidersHorizontal size={15} className="text-textMuted ml-1" />
-        {filterTabs.map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setTypeFilter(tab.key)}
-            className={`rounded-lg px-4 py-1.5 text-sm font-medium transition-all ${
-              typeFilter === tab.key
-                ? 'bg-textMain text-surface dark:bg-primary dark:text-white shadow-sm'
-                : 'text-textMuted hover:text-textMain'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+      {/* Filters & Search Row */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-2 bg-background border border-border rounded-2xl p-1 w-fit shadow-sm">
+          {filterTabs.map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setTypeFilter(tab.key)}
+              className={`rounded-xl px-5 py-2 text-sm font-bold transition-all duration-300 ${
+                typeFilter === tab.key
+                  ? 'bg-primary text-white shadow-lg shadow-primary/25'
+                  : 'text-textMuted hover:text-textMain hover:bg-background'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="relative group max-w-md w-full">
+          <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
+            <Search size={18} className="text-textMuted group-focus-within:text-primary transition-colors" />
+          </div>
+          <input
+            type="text"
+            placeholder="Search description or category..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full bg-background border border-border rounded-2xl py-3 pl-12 pr-12 text-sm text-textMain outline-none focus:border-primary focus:ring-4 focus:ring-primary/5 transition-all shadow-sm"
+          />
+          {searchQuery && (
+            <button 
+              onClick={() => setSearchQuery('')}
+              className="absolute inset-y-0 right-4 flex items-center text-textMuted hover:text-danger transition-colors"
+            >
+              <X size={16} />
+            </button>
+          )}
+        </div>
       </div>
 
       {/* Table */}
       <TransactionsTable onEdit={handleEdit} />
-
-      {isModalOpen && (
-        <TransactionModal isOpen={isModalOpen} onClose={handleClose} editingTx={editingTx} />
-      )}
     </motion.div>
   );
 };

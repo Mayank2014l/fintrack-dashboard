@@ -1,9 +1,10 @@
 import React, { useState, useMemo } from 'react';
 import { useFinance } from '../../hooks/useFinance';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Trash2, Edit2, AlertTriangle, CheckCircle2, X } from 'lucide-react';
+import { Plus, Trash2, Edit2, AlertTriangle, CheckCircle2, X, Sparkles, TrendingUp, Wallet, ArrowRight } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { CATEGORIES } from '../../utils/mockData';
+import AnimatedCounter from '../UI/AnimatedCounter';
 
 const MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
@@ -24,30 +25,30 @@ const BudgetModal = ({ isOpen, onClose, editing }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
       <motion.div initial={{ opacity:0, scale:0.95 }} animate={{ opacity:1, scale:1 }} exit={{ opacity:0, scale:0.95 }}
-        className="w-full max-w-sm rounded-2xl bg-surface border border-border shadow-2xl overflow-hidden">
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <h2 className="text-base font-semibold text-textMain">{editing ? 'Edit Budget' : 'Add Budget'}</h2>
-          <button onClick={onClose} className="text-textMuted hover:text-textMain"><X size={18}/></button>
+        className="w-full max-w-sm rounded-[32px] bg-surface border border-white/20 shadow-2xl overflow-hidden glass-card">
+        <div className="flex items-center justify-between border-b border-border/50 px-8 py-6">
+          <h2 className="text-lg font-bold text-textMain">{editing ? 'Edit Budget' : 'Add Budget'}</h2>
+          <button onClick={onClose} className="p-2 rounded-xl text-textMuted hover:text-textMain hover:bg-background transition-colors"><X size={20}/></button>
         </div>
-        <div className="p-6 space-y-4">
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-textMuted uppercase">Category</label>
+        <div className="p-8 space-y-6">
+          <div className="space-y-2">
+            <label className="text-[10px] font-bold text-textMuted uppercase tracking-widest">Category</label>
             <select value={category} onChange={e => setCategory(e.target.value)} disabled={!!editing}
-              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-textMain outline-none focus:border-primary disabled:opacity-60">
+              className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-textMain outline-none focus:border-primary disabled:opacity-60 appearance-none">
               {CATEGORIES.expense.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-textMuted uppercase">Monthly Limit (₹)</label>
+          <div className="space-y-2">
+            <label className="text-[10px] font-bold text-textMuted uppercase tracking-widest">Monthly Limit (₹)</label>
             <input type="number" value={limit} onChange={e => setLimit(e.target.value)}
-              className="w-full rounded-xl border border-border bg-background px-4 py-2.5 text-sm text-textMain outline-none focus:border-primary"
+              className="w-full rounded-2xl border border-border bg-background px-4 py-3 text-sm text-textMain outline-none focus:border-primary"
               placeholder="e.g. 15000" />
           </div>
         </div>
-        <div className="flex justify-end gap-3 border-t border-border px-6 py-4">
-          <button onClick={onClose} className="rounded-xl px-4 py-2 text-sm text-textMuted hover:bg-background">Cancel</button>
-          <button onClick={handleSave} className="rounded-xl gradient-primary px-5 py-2 text-sm font-semibold text-white hover:opacity-90">
-            {editing ? 'Save Changes' : 'Add Budget'}
+        <div className="flex justify-end gap-3 border-t border-border/50 px-8 py-6 bg-background/50">
+          <button onClick={onClose} className="rounded-2xl px-6 py-2.5 text-sm font-bold text-textMuted hover:bg-background transition-colors">Cancel</button>
+          <button onClick={handleSave} className="rounded-2xl bg-primary text-white px-8 py-2.5 text-sm font-bold hover:scale-105 active:scale-95 transition-all shadow-lg shadow-primary/20">
+            {editing ? 'Save' : 'Add'}
           </button>
         </div>
       </motion.div>
@@ -91,51 +92,81 @@ const BudgetView = () => {
   const handleEdit   = (b)  => { setEditingBudget(b); setIsModalOpen(true); };
   const handleClose  = ()   => { setIsModalOpen(false); setEditingBudget(null); };
 
-  const container = { hidden:{opacity:0}, show:{opacity:1, transition:{staggerChildren:0.07}} };
-  const item      = { hidden:{opacity:0, y:14}, show:{opacity:1, y:0} };
+  const container = { hidden:{opacity:0}, show:{opacity:1, transition:{staggerChildren:0.1}} };
+  const item      = { hidden:{opacity:0, y:20}, show:{opacity:1, y:0, transition:{type:'spring', stiffness:260, damping:25}} };
 
   return (
-    <motion.div variants={container} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={container} initial="hidden" animate="show" className="max-w-6xl mx-auto space-y-8">
       {/* Header */}
-      <motion.div variants={item} className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-textMain">Budget Planner</h1>
-          <p className="text-sm text-textMuted mt-1">Tracking {MONTH_NAMES[refMonth.month]} {refMonth.year}</p>
+      <motion.div variants={item} className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2.5">
+            <Wallet size={26} className="text-primary" />
+            <h1 className="text-2xl font-extrabold tracking-tight text-textMain capitalize">Budget Planner</h1>
+          </div>
+          <p className="text-sm text-textMuted font-medium italic">Strategic allotment for {MONTH_NAMES[refMonth.month]} {refMonth.year}</p>
         </div>
-        {role === 'Admin' && (
-          <button onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-2 rounded-xl gradient-primary px-4 py-2 text-sm font-semibold text-white shadow-sm hover:opacity-90 card-hover">
-            <Plus size={16}/> Add Budget
-          </button>
-        )}
+        <div className="flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-2 px-5 py-2.5 rounded-2xl bg-primary/5 border border-primary/10">
+            <Sparkles size={16} className="text-primary" />
+            <span className="text-[10px] font-bold text-primary uppercase tracking-widest">AI Strategic Audit Active</span>
+          </div>
+          {role === 'Admin' && (
+            <button onClick={() => setIsModalOpen(true)}
+              className="flex items-center gap-2 rounded-[20px] bg-primary text-white px-7 py-3 text-sm font-black shadow-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
+              <Plus size={20}/> INITIALIZE BUDGET
+            </button>
+          )}
+        </div>
       </motion.div>
 
       {/* Summary Banner */}
-      <motion.div variants={item} className="rounded-2xl gradient-primary glow-primary p-6 text-white shadow-sm relative overflow-hidden">
-        <div className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-white/10 blur-2xl pointer-events-none"/>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
-          <div>
-            <p className="text-sm text-blue-200">Total Monthly Budget</p>
-            <p className="text-3xl font-extrabold">{fmt(totalBudget)}</p>
+      <motion.div variants={item} className="glass-card rounded-[40px] p-10 relative overflow-hidden bg-gradient-to-br from-primary/10 via-transparent to-transparent border-white/20 dark:border-white/5">
+        <div className="absolute top-0 right-0 p-16 bg-primary/5 rounded-bl-[140px] -mr-8 -mt-8" />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 relative z-10">
+          <div className="space-y-2">
+            <p className="text-[10px] font-bold text-textMuted uppercase tracking-[0.2em]">Liquid Provisions</p>
+            <div className="text-4xl font-black text-textMain flex items-baseline gap-1.5">
+               <AnimatedCounter value={totalBudget} />
+               <span className="text-sm opacity-20 font-medium font-mono">.00</span>
+            </div>
           </div>
-          <div className="text-right">
-            <p className="text-sm text-blue-200">Total Spent</p>
-            <p className="text-2xl font-bold">{fmt(totalSpent)}</p>
+          <div className="space-y-2">
+            <p className="text-[10px] font-bold text-textMuted uppercase tracking-[0.2em]">Utilized Capital</p>
+            <div className="text-4xl font-black text-primary flex items-baseline gap-1.5">
+               <AnimatedCounter value={totalSpent} />
+               <span className="text-sm opacity-20 font-medium font-mono">.00</span>
+            </div>
+          </div>
+          <div className="space-y-2">
+            <p className="text-[10px] font-bold text-textMuted uppercase tracking-[0.2em]">Residual Delta</p>
+            <div className="text-4xl font-black text-success flex items-baseline gap-1.5">
+               <AnimatedCounter value={Math.max(totalBudget - totalSpent, 0)} />
+               <span className="text-sm opacity-20 font-medium font-mono">.00</span>
+            </div>
           </div>
         </div>
-        <div>
-          <div className="flex justify-between text-xs text-blue-200 mb-2">
-            <span>{totalPct.toFixed(0)}% used</span>
-            <span>{fmt(Math.max(totalBudget - totalSpent, 0))} remaining</span>
+
+        <div className="mt-12 relative pt-6">
+          <div className="flex justify-between text-[11px] font-bold text-textMuted uppercase tracking-[0.2em] mb-3.5">
+            <span className={totalPct >= 90 ? 'text-danger' : 'text-primary'}>{totalPct.toFixed(1)}% CONSUME VELOCITY</span>
+            <span className="flex items-center gap-2">
+              <TrendingUp size={14} className="text-success" /> OPTIMAL VARIANCE
+            </span>
           </div>
-          <div className="relative h-2.5 w-full rounded-full bg-white/20 overflow-visible">
-            <motion.div initial={{width:0}} animate={{width:`${totalPct}%`}} transition={{duration:0.8, ease:'easeOut'}}
-              className={`h-full rounded-full ${totalPct >= 100 ? 'bg-red-400' : totalPct >= 80 ? 'bg-yellow-300' : 'bg-white'}`}/>
+          <div className="h-3 w-full rounded-full bg-border/40 overflow-visible relative">
+            <motion.div initial={{width:0}} animate={{width:`${totalPct}%`}} transition={{duration:1.2, ease:[0.16, 1, 0.3, 1]}}
+              className={`h-full rounded-full relative transition-colors ${totalPct >= 100 ? 'bg-danger shadow-2xl shadow-danger/30' : totalPct >= 80 ? 'bg-warning shadow-2xl shadow-warning/30' : 'bg-primary shadow-2xl shadow-primary/30'}`}>
+               <div className="absolute top-0 right-0 h-full w-8 bg-white/30 blur-md rounded-full" />
+            </motion.div>
+            
             {todayMarkerPct !== null && (
-              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 flex flex-col items-center"
+              <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 z-20 flex flex-col items-center group"
                 style={{ left: `${todayMarkerPct}%` }}>
-                <div className="h-4 w-0.5 bg-white/70 rounded-full"/>
-                <span className="text-[9px] text-white/70 font-medium mt-0.5 whitespace-nowrap">Today</span>
+                <div className="h-8 w-1 bg-white/60 rounded-full group-hover:bg-primary transition-all shadow-sm ring-4 ring-background/50 group-hover:scale-y-125"/>
+                <div className="hidden group-hover:block absolute top-10 bg-black/90 backdrop-blur-md text-white text-[10px] px-3 py-1.5 rounded-xl font-black uppercase tracking-widest whitespace-nowrap shadow-2xl border border-white/20 z-50">
+                  TEMPORAL PACE: {todayMarkerPct}%
+                </div>
               </div>
             )}
           </div>
@@ -144,73 +175,94 @@ const BudgetView = () => {
 
       {/* Budget Cards */}
       {budgets.length === 0 ? (
-        <motion.div variants={item} className="rounded-2xl border border-border bg-surface p-12 text-center">
-          <p className="text-4xl mb-3">📊</p>
-          <p className="font-semibold text-textMain">No budgets set</p>
-          <p className="text-sm text-textMuted mt-1">Click "Add Budget" to start tracking</p>
+        <motion.div variants={item} className="glass-card rounded-[32px] p-20 text-center border-white/20">
+          <div className="text-6xl mb-6 grayscale group-hover:grayscale-0 transition-all opacity-40">📊</div>
+          <p className="text-xl font-black text-textMain uppercase tracking-widest">No Active Vectors</p>
+          <p className="text-sm text-textMuted mt-2 font-medium">Initialize a budget constraint to begin strategic tracking.</p>
         </motion.div>
       ) : (
-        <motion.div variants={container} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {budgets.map(budget => {
+        <motion.div variants={container} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {budgets.map((budget, idx) => {
             const spent   = spendingByCategory[budget.category] || 0;
             const pct     = budget.limit > 0 ? Math.min((spent / budget.limit) * 100, 100) : 0;
             const over    = spent > budget.limit;
             const warning = pct >= 80 && !over;
-            const barColor = over ? '#fb7185' : warning ? '#fbbf24' : '#34d399';
-            const statusIcon = over
-              ? <AlertTriangle size={15} className="text-danger"/>
-              : warning ? <AlertTriangle size={15} className="text-warning"/>
-              : <CheckCircle2 size={15} className="text-success"/>;
-
-            // Expected spend by today
+            
             const expectedPct = todayMarkerPct ?? 100;
+            const isAhead = pct > expectedPct + 5;
+            const isBehind = pct < expectedPct - 10;
 
             return (
               <motion.div variants={item} key={budget.id}
-                className={`card-hover gradient-border group rounded-2xl border bg-surface p-5 shadow-sm ${over ? 'border-danger/40' : warning ? 'border-warning/30' : 'border-border'}`}>
-                <div className="flex items-start justify-between mb-3">
-                  <div className="flex items-center gap-2">
-                    {statusIcon}
-                    <h3 className="font-semibold text-textMain">{budget.category}</h3>
+                className={`glass-card rounded-[32px] p-7 relative overflow-hidden group border-white/20 dark:border-white/5 hover:border-primary/40 transition-all ${over ? 'ring-2 ring-danger/30' : ''}`}>
+                
+                <div className="flex items-start justify-between mb-6">
+                  <div className="flex items-center gap-4">
+                    <div className={`h-14 w-14 rounded-2xl flex items-center justify-center transition-all group-hover:scale-110 shadow-sm ${over ? 'bg-danger/10 text-danger' : warning ? 'bg-warning/10 text-warning' : 'bg-success/10 text-success'}`}>
+                       {over ? <AlertTriangle size={24}/> : warning ? <AlertTriangle size={24}/> : <CheckCircle2 size={24}/>}
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-base text-textMain group-hover:text-primary transition-colors leading-none">{budget.category}</h3>
+                      <p className={`text-[10px] font-black uppercase mt-2 tracking-widest ${over ? 'text-danger' : warning ? 'text-warning' : 'text-success'}`}>
+                         {over ? 'LIMIT BREACHED' : warning ? 'HIGH FLUX' : 'NOMINAL RANGE'}
+                      </p>
+                    </div>
                   </div>
                   {role === 'Admin' && (
-                    <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => handleEdit(budget)} className="p-1.5 rounded-lg text-textMuted hover:text-primary hover:bg-primary/10"><Edit2 size={13}/></button>
-                      <button onClick={() => handleDelete(budget.id)} className="p-1.5 rounded-lg text-textMuted hover:text-danger hover:bg-danger/10"><Trash2 size={13}/></button>
+                    <div className="flex gap-1.5 opacity-0 group-hover:opacity-100 transition-all translate-x-2 group-hover:translate-x-0">
+                      <button onClick={() => handleEdit(budget)} className="p-2.5 rounded-xl text-textMuted hover:text-primary hover:bg-primary/10 transition-all active:scale-90"><Edit2 size={16}/></button>
+                      <button onClick={() => handleDelete(budget.id)} className="p-2.5 rounded-xl text-textMuted hover:text-danger hover:bg-danger/10 transition-all active:scale-90"><Trash2 size={16}/></button>
                     </div>
                   )}
                 </div>
 
-                <div className="mt-2 mb-3">
-                  <div className="flex justify-between text-xs text-textMuted mb-2">
-                    <span>Spent: <strong className={over ? 'text-danger' : 'text-textMain'}>{fmt(spent)}</strong></span>
-                    <span>Limit: <strong className="text-textMain">{fmt(budget.limit)}</strong></span>
+                <div className="space-y-6">
+                  <div className="flex items-baseline justify-between">
+                    <div className="flex flex-col gap-1">
+                       <span className="text-[10px] font-bold text-textMuted uppercase tracking-[0.2em]">Utilized</span>
+                       <span className={`text-2xl font-black tracking-tight ${over ? 'text-danger' : 'text-textMain'}`}>{fmt(spent)}</span>
+                    </div>
+                    <div className="flex flex-col items-end gap-1">
+                       <span className="text-[10px] font-bold text-textMuted uppercase tracking-[0.2em]">Allotment</span>
+                       <span className="text-base font-bold text-textMuted/60">{fmt(budget.limit)}</span>
+                    </div>
                   </div>
-                  {/* Progress bar with today marker */}
-                  <div className="relative h-2 w-full rounded-full bg-border overflow-visible">
-                    <motion.div initial={{width:0}} animate={{width:`${pct}%`}} transition={{duration:0.7, ease:'easeOut'}}
-                      className="h-full rounded-full" style={{backgroundColor: barColor}}/>
-                    {/* Today marker */}
-                    {todayMarkerPct !== null && expectedPct < 100 && (
-                      <div title={`Expected ${expectedPct}% by today`}
-                        className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-3.5 w-0.5 rounded-full bg-primary/70 z-10"
-                        style={{left:`${expectedPct}%`}}/>
+
+                  <div className="relative h-2.5 w-full rounded-full bg-border/40 overflow-visible shadow-inner">
+                    <motion.div initial={{width:0}} animate={{width:`${pct}%`}} transition={{duration:1.2, ease:[0.16, 1, 0.3, 1]}}
+                      className={`h-full rounded-full transition-colors relative ${over ? 'bg-danger shadow-lg shadow-danger/20' : warning ? 'bg-warning shadow-lg shadow-warning/20' : 'bg-primary shadow-lg shadow-primary/20'}`}>
+                        <div className="absolute top-0 right-0 h-full w-2 bg-white/30 blur-[2px] rounded-full" />
+                    </motion.div>
+                    
+                    {todayMarkerPct !== null && (
+                      <div className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 h-5 w-5 rounded-full border-4 border-background bg-textMuted/30 z-10 transition-all hover:scale-125 cursor-help group/marker"
+                        style={{left:`${expectedPct}%`}}>
+                         <div className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden group-hover/marker:block bg-black text-white text-[9px] font-black px-2 py-1 rounded-lg uppercase tracking-widest whitespace-nowrap shadow-2xl z-50">TEMPORAL TARGET</div>
+                      </div>
                     )}
                   </div>
-                  <div className="flex items-center justify-between mt-1.5">
-                    <span className="text-[10px] text-textMuted">{pct.toFixed(0)}% used</span>
+
+                  <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest">
+                    <span className="text-textMuted">{pct.toFixed(1)}% CONSUME RATE</span>
                     {todayMarkerPct !== null && (
-                      <span className="text-[10px] text-primary font-medium">
-                        {pct > expectedPct ? `+${(pct - expectedPct).toFixed(0)}% over pace` : `On track`}
+                      <span className={`flex items-center gap-1.5 ${isAhead ? 'text-danger' : isBehind ? 'text-success' : 'text-primary'}`}>
+                        {isAhead ? 'OVER PACE' : isBehind ? 'UNDER PACE' : 'TARGET MATCH'}
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className={`text-xs font-semibold ${over ? 'text-danger' : 'text-textMuted'}`}>
-                  {over
-                    ? `⚠️ Over by ${fmt(spent - budget.limit)}`
-                    : `${fmt(budget.limit - spent)} remaining`}
+                <div className="mt-8 pt-6 border-t border-border/40 flex items-center justify-between">
+                   <div className="flex flex-col gap-0.5">
+                      <span className="text-[9px] font-bold text-textMuted uppercase tracking-[0.2em]">STRATEGIC ADVISORY</span>
+                      <span className="text-[11px] font-black text-textMain uppercase flex items-center gap-1.5">
+                         {over ? 'IMMEDIATE HALT' : warning ? 'ADJUST FLUX' : 'NOMINAL OP'} 
+                         <ArrowRight size={12} className="text-primary" />
+                      </span>
+                   </div>
+                   <div className={`text-base font-black italic tracking-tighter ${over ? 'text-danger' : 'text-success'}`}>
+                      {over ? `-${fmt(spent - budget.limit)}` : `+${fmt(budget.limit - spent)}`}
+                   </div>
                 </div>
               </motion.div>
             );

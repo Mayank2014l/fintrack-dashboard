@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useFinance } from '../../hooks/useFinance';
 import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, ReceiptText, LineChart, Wallet, Target, Plus, X } from 'lucide-react';
+import { LayoutDashboard, ReceiptText, LineChart, Wallet, Target, Plus, Sparkles, FileText, UserCircle } from 'lucide-react';
 import TransactionModal from '../Transactions/TransactionModal';
 
 const DOCK_ITEMS = [
@@ -10,12 +10,13 @@ const DOCK_ITEMS = [
   { name: 'Insights',     icon: LineChart,        tab: 'Insights' },
   { name: 'Budget',       icon: Wallet,           tab: 'Budget' },
   { name: 'Goals',        icon: Target,           tab: 'Goals' },
+  { name: 'Reports',      icon: FileText,         tab: 'Reports' },
+  { name: 'AI Advisor',   icon: Sparkles,         tab: 'AI Advisor' },
+  { name: 'Profile',      icon: UserCircle,       tab: 'Profile' },
 ];
 
-const CommandDock = ({ activeTab, setActiveTab }) => {
+const CommandDock = ({ activeTab, setActiveTab, openTxModal }) => {
   const { role } = useFinance();
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [fabOpen, setFabOpen] = useState(false);
 
   return (
     <>
@@ -62,24 +63,17 @@ const CommandDock = ({ activeTab, setActiveTab }) => {
           {/* Add Button */}
           {role === 'Admin' && (
             <motion.button
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => openTxModal()}
               whileHover={{ scale: 1.1, y: -4 }}
               whileTap={{ scale: 0.88 }}
               className="squish flex h-12 w-12 items-center justify-center rounded-xl gradient-primary text-white shadow-lg glow-primary"
-              title="Add Transaction"
+              title="Quick Entry"
             >
               <Plus size={22} strokeWidth={2.5} />
             </motion.button>
           )}
         </motion.div>
       </div>
-
-      {/* Add Transaction Modal */}
-      <AnimatePresence>
-        {isModalOpen && (
-          <TransactionModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} editingTx={null} />
-        )}
-      </AnimatePresence>
     </>
   );
 };

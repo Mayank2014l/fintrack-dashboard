@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Sun, Moon, Search, Bell, LayoutDashboard, ReceiptText, LineChart, Wallet, Target } from 'lucide-react';
+import { Sun, Moon, Search, Bell, LayoutDashboard, ReceiptText, LineChart, Wallet, Target, FileText } from 'lucide-react';
 import { useFinance } from '../../hooks/useFinance';
 import { motion, AnimatePresence } from 'framer-motion';
 import MonthPicker from '../UI/MonthPicker';
@@ -14,6 +14,7 @@ const TopNav = ({ activeTab, setActiveTab }) => {
     { name: 'Insights',     icon: <LineChart size={16} /> },
     { name: 'Budget',       icon: <Wallet size={16} /> },
     { name: 'Goals',        icon: <Target size={16} /> },
+    { name: 'Reports',      icon: <FileText size={16} /> },
   ];
 
   const notifications = [
@@ -57,10 +58,10 @@ const TopNav = ({ activeTab, setActiveTab }) => {
         </nav>
       </div>
 
-      {/* Right: Search, Role, Theme, Bell */}
-      <div className="flex items-center gap-2 sm:gap-3 relative">
-        <div className="hidden lg:flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 focus-within:border-primary transition-colors w-44">
-          <Search size={14} className="text-textMuted shrink-0" />
+      {/* Right: Search, Role, Theme, Bell, Profile */}
+      <div className="flex items-center gap-3 sm:gap-4 relative">
+        <div className="hidden lg:flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1.5 focus-within:border-primary focus-within:bg-background transition-all w-44 group">
+          <Search size={14} className="text-textMuted group-focus-within:text-primary transition-colors shrink-0" />
           <input
             type="text"
             placeholder="Search..."
@@ -75,58 +76,75 @@ const TopNav = ({ activeTab, setActiveTab }) => {
 
         <button
           onClick={toggleRole}
-          className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors border ${
+          className={`hidden md:block rounded-full px-3 py-1 text-[10px] uppercase tracking-wider font-bold transition-all border shadow-sm active:scale-95 ${
             role === 'Admin'
-              ? 'bg-danger/10 text-danger border-danger/20'
-              : 'bg-primary/10 text-primary border-primary/20'
+              ? 'bg-danger/10 text-danger border-danger/20 hover:bg-danger/20'
+              : 'bg-primary/10 text-primary border-primary/20 hover:bg-primary/20'
           }`}
         >
           {role}
         </button>
 
-        <button onClick={toggleTheme} className="rounded-lg p-1.5 text-textMuted hover:bg-background hover:text-textMain transition-colors">
-          {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+        <button 
+          onClick={toggleTheme} 
+          className="rounded-full p-2 text-textMuted hover:bg-primary/10 hover:text-primary transition-all active:scale-90 relative overflow-hidden group"
+        >
+          <motion.div
+            initial={false}
+            animate={{ rotate: theme === 'light' ? 0 : 180, scale: 1 }}
+            transition={{ type: 'spring', stiffness: 200, damping: 10 }}
+          >
+            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+          </motion.div>
         </button>
 
         {/* Notifications */}
         <div className="relative">
           <button
             onClick={() => setIsNotifOpen(!isNotifOpen)}
-            className="relative rounded-lg p-1.5 text-textMuted hover:bg-background hover:text-textMain transition-colors"
+            className="relative rounded-full p-2 text-textMuted hover:bg-primary/10 hover:text-primary transition-all active:scale-90 group"
           >
             <Bell size={18} />
-            <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-danger" />
+            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-danger border-2 border-background animate-pulse" />
           </button>
           <AnimatePresence>
             {isNotifOpen && (
               <>
                 <div className="fixed inset-0 z-30" onClick={() => setIsNotifOpen(false)} />
                 <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.95 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.95 }}
-                  transition={{ duration: 0.18 }}
-                  className="absolute right-0 mt-2 w-80 rounded-2xl glass-card shadow-2xl z-40 overflow-hidden"
+                  initial={{ opacity: 0, y: 12, scale: 0.95, filter: 'blur(10px)' }}
+                  animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+                  exit={{ opacity: 0, y: 12, scale: 0.95, filter: 'blur(10px)' }}
+                  transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+                  className="absolute right-0 mt-3 w-80 rounded-2xl glass-card shadow-2xl z-40 overflow-hidden border border-white/20 dark:border-white/5"
                 >
-                  <div className="border-b border-border bg-black/5 dark:bg-white/5 px-4 py-3 flex items-center justify-between relative z-10">
+                  <div className="border-b border-border bg-black/5 dark:bg-white/5 px-4 py-3.5 flex items-center justify-between relative z-10 backdrop-blur-md">
                     <h3 className="text-sm font-semibold text-textMain">Notifications</h3>
-                    <span className="rounded-full bg-danger/10 text-danger text-xs font-semibold px-2 py-0.5">1 unread</span>
+                    <span className="rounded-full bg-danger/10 text-danger text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide">1 unread</span>
                   </div>
-                  <div className="relative z-10 max-h-72 overflow-y-auto divide-y divide-border">
+                  <div className="relative z-10 max-h-80 overflow-y-auto divide-y divide-border/50">
                     {notifications.map((notif) => (
-                      <div key={notif.id} className={`flex flex-col gap-0.5 p-4 hover:bg-black/5 dark:hover:bg-white/5 cursor-pointer transition-colors ${notif.unread ? 'border-l-2 border-primary' : ''}`}>
-                        <p className={`text-sm ${notif.unread ? 'font-semibold text-textMain' : 'text-textMuted'}`}>{notif.text}</p>
-                        <span className="text-xs text-textMuted">{notif.time}</span>
+                      <div key={notif.id} className={`flex gap-3 p-4 hover:bg-primary/5 dark:hover:bg-primary/10 cursor-pointer transition-colors group ${notif.unread ? 'bg-primary/[0.03]' : ''}`}>
+                        <div className={`mt-1 h-2 w-2 shrink-0 rounded-full ${notif.unread ? 'bg-primary' : 'bg-transparent'}`} />
+                        <div className="flex flex-col gap-1">
+                          <p className={`text-sm leading-snug ${notif.unread ? 'font-medium text-textMain' : 'text-textMuted'}`}>{notif.text}</p>
+                          <span className="text-[10px] font-medium text-textMuted group-hover:text-primary transition-colors uppercase tracking-wider">{notif.time}</span>
+                        </div>
                       </div>
                     ))}
                   </div>
-                  <div className="relative z-10 border-t border-border bg-black/5 dark:bg-white/5 p-2.5 text-center">
-                    <button className="text-xs font-semibold text-primary hover:opacity-80 transition-opacity">Mark all as read</button>
+                  <div className="relative z-10 border-t border-border bg-black/5 dark:bg-white/5 p-3 text-center backdrop-blur-md">
+                    <button className="text-xs font-bold text-primary hover:opacity-80 transition-opacity uppercase tracking-widest">Mark all as read</button>
                   </div>
                 </motion.div>
               </>
             )}
           </AnimatePresence>
+        </div>
+
+        {/* Profile Avatar Placeholder */}
+        <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-blue-400 border-2 border-white/20 dark:border-white/10 flex items-center justify-center text-[10px] font-bold text-white shadow-lg cursor-pointer hover:scale-105 transition-transform active:scale-95">
+          JD
         </div>
       </div>
     </header>

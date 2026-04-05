@@ -1,13 +1,16 @@
 import React from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { LayoutDashboard, ReceiptText, LineChart, Wallet, Target } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { LayoutDashboard, ReceiptText, LineChart, Wallet, Target, FileText, Sparkles, UserCircle } from 'lucide-react';
 
 const NAV = [
-  { name: 'Dashboard',    icon: LayoutDashboard, color: '#1a73e8' },
-  { name: 'Transactions', icon: ReceiptText,      color: '#7c3aed' },
+  { name: 'Dashboard',    icon: LayoutDashboard, color: '#3b82f6' },
+  { name: 'Transactions', icon: ReceiptText,      color: '#8b5cf6' },
   { name: 'Insights',     icon: LineChart,         color: '#10b981' },
   { name: 'Budget',       icon: Wallet,            color: '#f59e0b' },
   { name: 'Goals',        icon: Target,            color: '#fb7185' },
+  { name: 'Reports',      icon: FileText,         color: '#6366f1' },
+  { name: 'AI Advisor',   icon: Sparkles,         color: '#ec4899' },
+  { name: 'Profile',      icon: UserCircle,       color: '#64748b' },
 ];
 
 const FloatingSidebar = ({ activeTab, setActiveTab }) => {
