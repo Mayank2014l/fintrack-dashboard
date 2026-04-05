@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { Sun, Moon, Search, Bell, LayoutDashboard, ReceiptText, LineChart, Wallet, Target, FileText } from 'lucide-react';
+import { 
+  Sun, Moon, Search, Bell, LayoutDashboard, ReceiptText, 
+  LineChart, Wallet, Target, FileText, Menu, X, Sparkles, UserCircle 
+} from 'lucide-react';
 import { useFinance } from '../../hooks/useFinance';
 import { motion, AnimatePresence } from 'framer-motion';
 import MonthPicker from '../UI/MonthPicker';
@@ -7,14 +10,17 @@ import MonthPicker from '../UI/MonthPicker';
 const TopNav = ({ activeTab, setActiveTab }) => {
   const { theme, setTheme, role, setRole, searchQuery, setSearchQuery } = useFinance();
   const [isNotifOpen, setIsNotifOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const navItems = [
-    { name: 'Dashboard',    icon: <LayoutDashboard size={16} /> },
-    { name: 'Transactions', icon: <ReceiptText size={16} /> },
-    { name: 'Insights',     icon: <LineChart size={16} /> },
-    { name: 'Budget',       icon: <Wallet size={16} /> },
-    { name: 'Goals',        icon: <Target size={16} /> },
-    { name: 'Reports',      icon: <FileText size={16} /> },
+    { name: 'Dashboard',    icon: <LayoutDashboard size={18} /> },
+    { name: 'Transactions', icon: <ReceiptText size={18} /> },
+    { name: 'Insights',     icon: <LineChart size={18} /> },
+    { name: 'Budget',       icon: <Wallet size={18} /> },
+    { name: 'Goals',        icon: <Target size={18} /> },
+    { name: 'Reports',      icon: <FileText size={18} /> },
+    { name: 'AI Advisor',   icon: <Sparkles size={18} /> },
+    { name: 'Profile',      icon: <UserCircle size={18} /> },
   ];
 
   const notifications = [
@@ -24,33 +30,47 @@ const TopNav = ({ activeTab, setActiveTab }) => {
   ];
 
   const toggleTheme = () => setTheme(theme === 'light' ? 'dark' : 'light');
-  const toggleRole = () => setRole(role === 'Admin' ? 'Viewer' : 'Admin');
+
+  const handleNavClick = (name) => {
+    setActiveTab(name);
+    setIsMenuOpen(false);
+  };
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between nav-glass px-4 sm:px-6 sticky top-0 z-40 transition-colors duration-200">
+    <header className="flex h-16 shrink-0 items-center justify-between nav-glass px-4 sm:px-6 sticky top-0 z-40 transition-colors duration-200">
+      
+      {/* Mobile Menu Button */}
+      <div className="flex items-center gap-3 sm:hidden">
+        <button 
+          onClick={() => setIsMenuOpen(true)}
+          className="p-2 rounded-xl bg-white/5 text-textMuted active:scale-95 transition-all"
+        >
+          <Menu size={22} />
+        </button>
+        <span className="text-lg font-black tracking-tight text-textMain gradient-text">FinTrack</span>
+      </div>
 
-      {/* Left: Brand + Nav */}
-      <div className="flex items-center gap-5">
-        <span className="text-base font-bold tracking-tight text-textMain hidden sm:block">FinTrack</span>
-
-        <nav className="flex items-center gap-1 sm:pl-4 sm:border-l sm:border-border">
-          {navItems.map((item) => (
+      {/* Left: Brand + Nav (Desktop) */}
+      <div className="hidden sm:flex items-center gap-5">
+        <span className="text-xl font-black tracking-tighter text-textMain">FinTrack</span>
+        <nav className="flex items-center gap-1 pl-4 border-l border-border/50">
+          {navItems.slice(0, 5).map((item) => (
             <button
               key={item.name}
               onClick={() => setActiveTab(item.name)}
-              className={`relative flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all duration-200 ${
+              className={`relative flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-bold transition-all duration-300 ${
                 activeTab === item.name
                   ? 'text-primary'
-                  : 'text-textMuted hover:text-textMain hover:bg-background'
+                  : 'text-textMuted hover:text-textMain'
               }`}
             >
               {item.icon}
-              <span className="hidden sm:inline">{item.name}</span>
+              <span className="hidden lg:inline">{item.name}</span>
               {activeTab === item.name && (
                 <motion.div
                   layoutId="nav-indicator"
-                  className="absolute inset-0 rounded-lg bg-primary/10 border border-primary/20"
-                  transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                  className="absolute inset-0 rounded-xl bg-primary/10 border border-primary/20 shadow-sm"
+                  transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }}
                 />
               )}
             </button>
@@ -58,95 +78,111 @@ const TopNav = ({ activeTab, setActiveTab }) => {
         </nav>
       </div>
 
-      {/* Right: Search, Role, Theme, Bell, Profile */}
-      <div className="flex items-center gap-3 sm:gap-4 relative">
-        <div className="hidden lg:flex items-center gap-2 rounded-full border border-border bg-background/50 px-3 py-1.5 focus-within:border-primary focus-within:bg-background transition-all w-44 group">
-          <Search size={14} className="text-textMuted group-focus-within:text-primary transition-colors shrink-0" />
-          <input
-            type="text"
-            placeholder="Search..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full bg-transparent text-sm text-textMain outline-none placeholder:text-textMuted"
-          />
-        </div>
-
-        {/* Month Picker */}
+      {/* Right side: Search, Theme, Notifications */}
+      <div className="flex items-center gap-2 sm:gap-4">
         <MonthPicker />
-
-        <button
-          onClick={toggleRole}
-          className={`hidden md:block rounded-full px-3 py-1 text-[10px] uppercase tracking-wider font-bold transition-all border shadow-sm active:scale-95 ${
-            role === 'Admin'
-              ? 'bg-danger/10 text-danger border-danger/20 hover:bg-danger/20'
-              : 'bg-primary/10 text-primary border-primary/20 hover:bg-primary/20'
-          }`}
-        >
-          {role}
-        </button>
-
+        
         <button 
           onClick={toggleTheme} 
-          className="rounded-full p-2 text-textMuted hover:bg-primary/10 hover:text-primary transition-all active:scale-90 relative overflow-hidden group"
+          className="rounded-xl p-2.5 text-textMuted hover:bg-primary/10 hover:text-primary transition-all active:scale-90 relative"
         >
-          <motion.div
-            initial={false}
-            animate={{ rotate: theme === 'light' ? 0 : 180, scale: 1 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 10 }}
-          >
-            {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
-          </motion.div>
+          {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
         </button>
 
-        {/* Notifications */}
         <div className="relative">
           <button
             onClick={() => setIsNotifOpen(!isNotifOpen)}
-            className="relative rounded-full p-2 text-textMuted hover:bg-primary/10 hover:text-primary transition-all active:scale-90 group"
+            className="rounded-xl p-2.5 text-textMuted hover:bg-primary/10 hover:text-primary transition-all active:scale-90"
           >
             <Bell size={18} />
-            <span className="absolute top-2 right-2 h-2 w-2 rounded-full bg-danger border-2 border-background animate-pulse" />
+            <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full bg-danger border-2 border-background" />
           </button>
           <AnimatePresence>
             {isNotifOpen && (
-              <>
-                <div className="fixed inset-0 z-30" onClick={() => setIsNotifOpen(false)} />
-                <motion.div
-                  initial={{ opacity: 0, y: 12, scale: 0.95, filter: 'blur(10px)' }}
-                  animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                  exit={{ opacity: 0, y: 12, scale: 0.95, filter: 'blur(10px)' }}
-                  transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-                  className="absolute right-0 mt-3 w-80 rounded-2xl glass-card shadow-2xl z-40 overflow-hidden border border-white/20 dark:border-white/5"
-                >
-                  <div className="border-b border-border bg-black/5 dark:bg-white/5 px-4 py-3.5 flex items-center justify-between relative z-10 backdrop-blur-md">
-                    <h3 className="text-sm font-semibold text-textMain">Notifications</h3>
-                    <span className="rounded-full bg-danger/10 text-danger text-[10px] font-bold px-2 py-0.5 uppercase tracking-wide">1 unread</span>
-                  </div>
-                  <div className="relative z-10 max-h-80 overflow-y-auto divide-y divide-border/50">
-                    {notifications.map((notif) => (
-                      <div key={notif.id} className={`flex gap-3 p-4 hover:bg-primary/5 dark:hover:bg-primary/10 cursor-pointer transition-colors group ${notif.unread ? 'bg-primary/[0.03]' : ''}`}>
-                        <div className={`mt-1 h-2 w-2 shrink-0 rounded-full ${notif.unread ? 'bg-primary' : 'bg-transparent'}`} />
-                        <div className="flex flex-col gap-1">
-                          <p className={`text-sm leading-snug ${notif.unread ? 'font-medium text-textMain' : 'text-textMuted'}`}>{notif.text}</p>
-                          <span className="text-[10px] font-medium text-textMuted group-hover:text-primary transition-colors uppercase tracking-wider">{notif.time}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="relative z-10 border-t border-border bg-black/5 dark:bg-white/5 p-3 text-center backdrop-blur-md">
-                    <button className="text-xs font-bold text-primary hover:opacity-80 transition-opacity uppercase tracking-widest">Mark all as read</button>
-                  </div>
-                </motion.div>
-              </>
+              <motion.div
+                initial={{ opacity: 0, y: 12, scale: 0.95 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: 12, scale: 0.95 }}
+                className="absolute right-0 mt-3 w-72 rounded-2xl glass-card shadow-2xl z-50 border border-white/20 p-2"
+              >
+                <div className="p-3 border-b border-white/10 flex justify-between items-center">
+                  <h3 className="text-xs font-black uppercase text-textMuted tracking-widest">Alerts</h3>
+                  <span className="text-[10px] font-bold bg-danger/10 text-danger px-2 py-0.5 rounded-full">New</span>
+                </div>
+                <div className="max-h-60 overflow-y-auto">
+                   {notifications.map(n => (
+                     <div key={n.id} className="p-3 rounded-xl hover:bg-white/5 transition-all mb-1 cursor-pointer">
+                        <p className="text-[13px] text-textMain font-medium">{n.text}</p>
+                        <span className="text-[10px] text-textMuted font-bold uppercase mt-1 block">{n.time}</span>
+                     </div>
+                   ))}
+                </div>
+              </motion.div>
             )}
           </AnimatePresence>
         </div>
 
-        {/* Profile Avatar Placeholder */}
-        <div className="h-8 w-8 rounded-full bg-gradient-to-tr from-primary to-blue-400 border-2 border-white/20 dark:border-white/10 flex items-center justify-center text-[10px] font-bold text-white shadow-lg cursor-pointer hover:scale-105 transition-transform active:scale-95">
+        <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-primary to-blue-400 border border-white/20 flex items-center justify-center text-xs font-black text-white shadow-lg cursor-pointer hover:scale-105 active:scale-95 transition-all">
           JD
         </div>
       </div>
+
+      {/* Mobile Drawer (Hamburger Menu) */}
+      <AnimatePresence>
+        {isMenuOpen && (
+          <>
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              onClick={() => setIsMenuOpen(false)}
+              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md"
+            />
+            <motion.div
+              initial={{ x: '-100%' }}
+              animate={{ x: 0 }}
+              exit={{ x: '-100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
+              className="fixed inset-y-0 left-0 w-[80%] max-w-sm z-50 glass-card border-r border-white/10 p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between mb-8">
+                <span className="text-2xl font-black tracking-tighter text-textMain gradient-text">Navigation</span>
+                <button 
+                  onClick={() => setIsMenuOpen(false)}
+                  className="p-2 rounded-xl bg-white/5 text-textMuted active:scale-95"
+                >
+                  <X size={20} />
+                </button>
+              </div>
+
+              <div className="space-y-2">
+                {navItems.map((item) => (
+                  <button
+                    key={item.name}
+                    onClick={() => handleNavClick(item.name)}
+                    className={`w-full flex items-center gap-4 p-4 rounded-2xl transition-all border ${
+                      activeTab === item.name
+                        ? 'bg-primary/20 border-primary/30 text-primary'
+                        : 'bg-white/5 border-transparent text-textMuted hover:bg-white/10'
+                    }`}
+                  >
+                    <div className={`p-2.5 rounded-xl ${activeTab === item.name ? 'bg-primary/20 shadow-glow' : 'bg-white/5'}`}>
+                      {item.icon}
+                    </div>
+                    <span className="text-base font-bold tracking-tight">{item.name}</span>
+                  </button>
+                ))}
+              </div>
+
+              <div className="absolute bottom-8 left-6 right-6 p-4 rounded-3xl bg-primary/5 border border-primary/10">
+                 <p className="text-[10px] font-black text-primary uppercase tracking-[0.2em] mb-1">Account</p>
+                 <p className="text-sm font-bold text-textMain">Mayank Pradhan</p>
+                 <p className="text-xs text-textMuted">Pro Dashboard User</p>
+              </div>
+            </motion.div>
+          </>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

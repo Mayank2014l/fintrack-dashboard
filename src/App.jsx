@@ -87,7 +87,7 @@ function App() {
       <FAB />
 
       {/* Floating Command Dock */}
-      <CommandDock activeTab={activeTab} setActiveTab={setActiveTab} openTxModal={openTxModal} />
+      <CommandDock activeTab={activeTab} setActiveTab={setActiveTab} />
 
       {/* Global Transaction Modal */}
       <AnimatePresence>
